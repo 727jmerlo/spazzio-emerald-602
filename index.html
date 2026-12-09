@@ -436,13 +436,16 @@
       ]);
 
       const orbitDirection = new THREE.Vector3(1, Math.SQRT2, 1).normalize();
+      // On a phone, look at the unit more square-on so it fills the narrow screen.
+      const orbitDirectionPortrait = new THREE.Vector3(0.28, 1.55, 1).normalize();
       // A tiny south offset keeps north at the top and avoids OrbitControls' polar singularity.
       const planDirection = new THREE.Vector3(0, 1, 0.000001).normalize();
 
       function overviewPose(view) {
         const plan = view === 'plan';
         const fov = plan ? 9 : 42;
-        const direction = plan ? planDirection : orbitDirection;
+        const portrait = camera.aspect < 0.9;
+        const direction = plan ? planDirection : (portrait ? orbitDirectionPortrait : orbitDirection);
         const right = new THREE.Vector3().crossVectors(camera.up, direction).normalize();
         const up = new THREE.Vector3().crossVectors(direction, right);
         const target = center.clone();
@@ -453,7 +456,7 @@
         let distance = 0;
         for (const corner of corners) {
           offset.copy(corner).sub(target);
-          const needed = Math.max(Math.abs(offset.dot(right)) / (halfWidth * 0.88),
+          const needed = Math.max(Math.abs(offset.dot(right)) / (halfWidth * (portrait ? 1.18 : 0.88)),
             Math.abs(offset.dot(up)) / (halfHeight * 0.74));
           distance = Math.max(distance, offset.dot(direction) + needed);
         }
